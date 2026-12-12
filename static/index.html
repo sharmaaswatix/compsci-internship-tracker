@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intern Radar</title>
+<style>
+:root{--bg:#f6f6f4;--panel:#ffffff;--ink:#111;--mute:#6f6f6a;--accent:#ff4a1c;--grid:rgba(0,0,0,.05);
+  --mono:Consolas,"SF Mono","Courier New",monospace;--head:Bahnschrift,"DIN Alternate","Arial Narrow",Arial,sans-serif}
+[data-theme=void]{--bg:#05090b;--panel:#0a1216;--ink:#d3f5ee;--mute:#6f9a93;--accent:#2ee6c8;--grid:rgba(46,230,200,.06)}
+[data-theme=blueprint]{--bg:#fbfcff;--panel:#ffffff;--ink:#2a3ea8;--mute:#6a78c4;--accent:#2a3ea8;--grid:rgba(42,62,168,.09);
+  --head:Rockwell,"Roboto Slab",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--mono);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.box{border:1px solid var(--ink);padding:3px 9px;background:var(--panel)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;flex-wrap:wrap}
+.themes{display:flex;gap:6px}
+.themes button{background:transparent;border:1px solid var(--ink);padding:3px 8px}
+.themes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#scan{background:var(--accent);color:var(--bg);border:1px solid var(--ink);font-weight:700}
+[data-theme=paper] #scan,[data-theme=paper] .newtag,[data-theme=paper] .dl.hot,[data-theme=paper] .chk[aria-pressed=true]{color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px 60px}
+h1{margin:18px 0 6px;font:400 clamp(2.6rem,8vw,6rem)/.95 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+
+.hero{display:grid;grid-template-columns:1fr minmax(260px,420px) 1fr;align-items:center;gap:56px;margin:10px 0 30px}
+.col{display:grid;gap:44px}
+.win{position:relative;border:1px solid var(--ink);background:var(--panel)}
+.win-h{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding:3px 8px;gap:8px}
+.win-h i{font-style:normal;border:1px solid var(--ink);width:12px;height:12px;line-height:9px;text-align:center;font-size:10px}
+.win-b{padding:10px 12px}
+.num{font:400 2.6rem/1 var(--head)}
+.col.l .win::after,.col.r .win::before{content:"";position:absolute;top:50%;width:56px;border-top:1px solid var(--ink)}
+.col.l .win::after{left:100%}.col.r .win::before{right:100%}
+.dot{position:absolute;top:50%;width:7px;height:7px;background:var(--panel);border:1px solid var(--ink);transform:translateY(-50%)}
+.col.l .dot{left:calc(100% + 52px)}.col.r .dot{right:calc(100% + 52px)}
+.radar svg{width:100%;height:auto;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--ink);stroke-width:.5;opacity:.65}
+.sweep{transform-origin:100px 100px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}
+@keyframes ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(4)}}
+@media (prefers-reduced-motion:reduce){.sweep,.ping{animation:none}}
+
+.seg{display:flex;flex-wrap:wrap}
+.seg button{background:transparent;border:1px solid var(--ink);margin-right:-1px;padding:6px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{margin-bottom:18px}
+.panel{margin-bottom:26px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
+.filters input,.filters select{flex:1 1 150px;background:transparent;border:1px solid var(--ink);padding:8px 10px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;color:var(--ink)}
+.filters input::placeholder{color:var(--mute)}
+.filters select option{background:var(--panel);color:var(--ink)}
+.fseg{padding:0 12px 12px}
+.fseg .gap{margin-left:14px}
+.feed-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+
+.btn{background:transparent;border:1px solid var(--ink);padding:3px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.chk{width:26px;height:26px;border:1px solid var(--ink);background:transparent;line-height:1}
+.chk[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.co{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+a.t{color:var(--ink);font:400 1.2rem/1.2 var(--head);text-decoration:none}
+a.t:hover{color:var(--accent);text-decoration:underline}
+.loc{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.newtag{background:var(--accent);color:var(--bg);padding:1px 6px;font-weight:700;font-size:10.5px}
+.dl,.gy{display:inline-block;font-size:11px;padding:2px 8px;border:1px solid var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.dl.hot{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.dl.soon{border-color:var(--accent);color:var(--accent);font-weight:700}
+.dl.late{text-decoration:line-through;color:var(--mute);border-style:dashed}
+.dl.none,.gy.na{color:var(--mute);border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+
+.row{display:grid;grid-template-columns:56px 1fr 210px 96px auto;gap:16px;align-items:center;border:1px solid var(--ink);background:var(--panel);padding:12px 14px;margin-bottom:-1px}
+.row:hover{border-left:5px solid var(--accent);padding-left:10px}
+.row.done,.card.done{opacity:.45}
+.idx{color:var(--mute);font-size:11px}
+.when{font-size:11.5px}
+#list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card .win-b{display:flex;flex-direction:column;height:calc(100% - 25px)}
+.card .win-h span:first-child{font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--mute)}
+.empty{border:1px dashed var(--ink);padding:44px 18px;text-align:center;color:var(--mute);background:var(--panel)}
+
+.ta{width:100%;min-height:220px;background:transparent;border:1px solid var(--ink);padding:10px;color:var(--ink);resize:vertical}
+.ta::placeholder{color:var(--mute)}
+.kw{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border:1px solid var(--ink);background:var(--panel)}
+.kw b{color:var(--accent);margin-left:6px}
+.kw.pref{border-style:dashed}
+.grp{margin:14px 0 6px}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.pri,.pri a.t,.pri .co,.pri .loc{font-weight:700}
+.row.pri{border-left:5px solid var(--accent);padding-left:10px}
+.card.pri{border-width:2px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:20px}.radar{order:-1;max-width:380px;margin:0 auto}
+  .col{gap:14px}.col .win::before,.col .win::after,.col .dot{display:none}
+  .row{grid-template-columns:1fr;gap:8px}.idx{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top lbl">
+  <span class="box">Intern Radar</span>
+  <button class="box" id="scan">Scan now</button>
+  <div class="themes" id="themes" role="group" aria-label="Theme">
+    <button data-t="paper" aria-pressed="true">Paper</button>
+    <button data-t="void" aria-pressed="false">Void</button>
+    <button data-t="blueprint" aria-pressed="false">Blueprint</button>
+  </div>
+  <span>Local time <b id="clock"></b></span>
+</div>
+
+<div class="wrap">
+  <h1>Openings,<br>by radar.</h1>
+  <p class="lbl" id="state" style="color:var(--mute);margin:0 0 18px"></p>
+
+  <section class="hero">
+    <div class="col l">
+      <div class="win"><div class="win-h lbl"><span>Signal / open</span><i>x</i></div>
+        <div class="win-b"><div class="num" id="s1">0</div><div class="lbl" style="color:var(--mute)">open internships</div></div><span class="dot"></span></div>
+      <div class="win"><div class="win-h lbl"><span>Deadline watch</span><i>x</i></div>
+        <div class="win-b"><div class="num" id="s4">0</div><div class="lbl" style="color:var(--mute)">closing within 7 days</div></div><span class="dot"></span></div>
+    </div>
+    <div class="radar" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring" cx="100" cy="100" r="98"/><circle class="ring" cx="100" cy="100" r="70"/>
+        <circle class="ring" cx="100" cy="100" r="42"/><circle class="ring" cx="100" cy="100" r="14"/>
+        <path class="ring" d="M100 0v200M0 100h200"/>
+        <g stroke="var(--ink)" stroke-width=".6" id="ticks"></g>
+        <g class="sweep"><path d="M100 100 L100 2 A98 98 0 0 1 169 31 Z" fill="var(--accent)" fill-opacity=".28"/>
+          <path d="M100 100 L100 2" stroke="var(--accent)" stroke-width="1"/></g>
+        <g id="blips"></g>
+      </svg>
+    </div>
+    <div class="col r">
+      <div class="win"><div class="win-h lbl"><span>New / 24h</span><i>x</i></div>
+        <div class="win-b"><div class="num" id="s2">0</div><div class="lbl" style="color:var(--mute)">just appeared</div></div><span class="dot"></span></div>
+      <div class="win"><div class="win-h lbl"><span>Sources</span><i>x</i></div>
+        <div class="win-b"><div class="num" id="s3">0</div><div class="lbl" style="color:var(--mute)">companies hiring</div></div><span class="dot"></span></div>
+    </div>
+  </section>
+
+  <div class="seg tabs" id="tabs">
+    <button data-t="list" aria-pressed="true">Listings</button>
+    <button data-t="ats" aria-pressed="false">ATS keyword scanner</button>
+  </div>
+
+  <!-- LISTINGS -->
+  <div id="tab-list">
+      <div id="tab-list">
+    <div class="seg" id="regions" style="margin-bottom:14px">
+      <button data-r="india" aria-pressed="true">India</button>
+      <button data-r="intl" aria-pressed="false">International · remote only</button>
+    </div>
+    <section class="win panel">
+      <div class="win-h lbl"><span>[ Filters ]</span><i>x</i></div>
+      <div class="filters">
+        <input id="q" placeholder="Title: backend, ML…" aria-label="Search titles">
+        <input id="loc" placeholder="Location: remote, NYC…" aria-label="Location">
+        <select id="co" aria-label="Company"><option value="">All companies</option></select>
+        <select id="gy" aria-label="Graduation year">
+          <option value="">Grad year: any</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option>
+        </select>
+        <select id="sort" aria-label="Sort">
+          <option value="new">Sort: newest</option><option value="deadline">Sort: deadline soonest</option>
+        </select>
+      </div>
+      <div class="seg fseg" id="seg">
+        <button data-h="0" aria-pressed="true">Any time</button>
+        <button data-h="6" aria-pressed="false">6 hours</button>
+        <button data-h="24" aria-pressed="false">24 hours</button>
+        <button data-h="168" aria-pressed="false">7 days</button>
+        <button class="gap" id="clos" aria-pressed="false">Closing in 7 days</button>
+      </div>
+    </section>
+    <div class="feed-h lbl">
+      <span>[ Core threads of the feed ] <span id="count" style="color:var(--mute)"></span></span>
+      <div class="seg" id="views"><button data-v="list">List</button><button data-v="cards">Cards</button></div>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <!-- ATS SCANNER -->
+  <div id="tab-ats" hidden>
+    <section class="win panel">
+      <div class="win-h lbl"><span>[ Paste job description + requirements ]</span><i>x</i></div>
+      <div class="win-b">
+        <textarea class="ta" id="jd" placeholder="Paste the full job posting here, or press “Scan JD” on any listing…" aria-label="Job description"></textarea>
+        <div class="acts" style="margin-top:10px">
+          <button class="btn" id="go" style="background:var(--accent);color:var(--bg);border-color:var(--accent)">Extract keywords</button>
+          <button class="btn" id="copy">Copy all</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+        <div id="out"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let since = "0", closing = false, view = store.get("view", "list"), region = store.get("region", "india");
+const applied = new Set(JSON.parse(store.get("applied", "[]")));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hs = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const pad = n => String(n).padStart(2, "0");
+const ago = ts => { const h = (Date.now()/1000 - ts)/3600;
+  return h < 1 ? Math.max(1, Math.round(h*60)) + " min ago" : h < 48 ? Math.round(h) + " h ago" : Math.round(h/24) + " d ago"; };
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+
+/* ---------- theme, clock, radar ticks ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+  store.set("theme", t);
+}
+$("themes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.t); });
+setTheme(store.get("theme", "paper"));
+const clock = () => { const d = new Date(); $("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+clock(); setInterval(clock, 1000);
+$("ticks").innerHTML = Array.from({length: 72}, (_, i) => {
+  const a = i * 5 * Math.PI / 180, l = i % 6 === 0 ? 6 : 3;
+  return `<line x1="${100 + 98*Math.sin(a)}" y1="${100 - 98*Math.cos(a)}" x2="${100 + (98+l)*Math.sin(a)}" y2="${100 - (98+l)*Math.cos(a)}"/>`;
+}).join("");
+function drawBlips(jobs, day) {
+  $("blips").innerHTML = jobs.slice(0, 80).map(j => {
+    const a = (hs(j.id) % 360) * Math.PI / 180, r = 14 + hs(j.id + "r") % 80;
+    const x = (100 + r * Math.cos(a)).toFixed(1), y = (100 + r * Math.sin(a)).toFixed(1);
+    return j.first_seen > day
+      ? `<circle class="ping" cx="${x}" cy="${y}" r="2.4" fill="var(--accent)"/><circle cx="${x}" cy="${y}" r="2.4" fill="var(--accent)"/>`
+      : `<circle cx="${x}" cy="${y}" r="1.4" fill="var(--ink)"/>`;
+  }).join("");
+}
+
+/* ---------- tabs ---------- */
+function showTab(t) {
+  $("tab-list").hidden = t !== "list"; $("tab-ats").hidden = t !== "ats";
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.t); });
+
+/* ---------- listings ---------- */
+function dlInfo(j) {
+  if (j.deadline) {
+    const d = new Date(j.deadline + "T00:00:00"), n = Math.round((d - today0()) / 864e5);
+    const txt = d.toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
+    if (n < 0) return {c: "late", t: "Closed " + txt, n};
+    return {c: n <= 3 ? "hot" : n <= 7 ? "soon" : "ok", t: "Deadline " + txt + " · " + (n === 0 ? "due today" : n + " d left"), n};
+  }
+  return j.deadline_note ? {c: "ok", t: "Rolling basis", n: null} : {c: "none", t: "No deadline listed", n: null};
+}
+function item(j, i, day) {
+  const isNew = j.first_seen > day, done = applied.has(j.id), d = dlInfo(j), gy = j.grad_years;
+  const newTag = (j.priority ? '<span class="lbl" title="Watchlist company">★</span> ' : "") + (isNew ? '<span class="newtag">NEW</span>' : "");
+  const dl = `<span class="dl ${d.c}">${esc(d.t)}</span>`;
+  const g = `<span class="gy ${gy ? "" : "na"}" title="${esc(j.grad_snip || "Not stated in the posting")}">${gy ? "Grad " + esc(gy.replace(/,/g, ", ")) : "Grad year: not mentioned"}</span>`;
+  const loc = esc(j.location || "Location not listed");
+  const btns = `<button class="btn an" data-id="${esc(j.id)}">Scan JD</button>
+    <button class="chk" data-id="${esc(j.id)}" aria-pressed="${done}" aria-label="Mark as applied" title="Mark as applied">${done ? "X" : ""}</button>`;
+  if (view === "cards") return `<article class="win card ${done ? "done" : ""} ${j.priority ? "pri" : ""}">
+    <div class="win-h lbl"><span>${esc(j.company)}</span><span>${newTag}</span></div>
+    <div class="win-b"><a class="t" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>
+      <div class="loc">${loc}</div><div class="chips">${dl}${g}</div>
+      <div class="foot"><span class="lbl" style="color:var(--mute)">Posted ${ago(j.first_seen)}</span>
+        <span class="acts"><a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Apply</a>${btns}</span></div></div></article>`;
+  return `<article class="row ${done ? "done" : ""} ${j.priority ? "pri" : ""}">
+    <div class="idx">${pad(i + 1)}.(${pad(hs(j.id) % 100)})</div>
+    <div><div class="co">${esc(j.company)}</div>
+      <a class="t" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>
+      <div class="loc">${loc}</div><div class="chips" style="margin:6px 0 0">${g}</div></div>
+    <div>${dl}</div>
+    <div class="when">${newTag} ${ago(j.first_seen)}</div>
+    <div class="acts">${btns}</div></article>`;
+}
+async function load() {
+  const p = new URLSearchParams({q: $("q").value, location: $("loc").value, company: $("co").value, since_hours: since,
+    grad: $("gy").value, sort: $("sort").value, closing_days: closing ? 7 : 0, region});
+  const jobs = await (await fetch("/api/jobs?" + p)).json();
+  const day = Date.now()/1000 - 86400;
+  $("s1").textContent = jobs.length;
+  $("s2").textContent = jobs.filter(j => j.first_seen > day).length;
+  $("s3").textContent = new Set(jobs.map(j => j.company)).size;
+  $("s4").textContent = jobs.filter(j => { const n = dlInfo(j).n; return n !== null && n >= 0 && n <= 7; }).length;
+  $("count").textContent = jobs.length + " results";
+  drawBlips(jobs, day);
+  $("list").className = view === "cards" ? "grid" : "";
+  $("list").innerHTML = jobs.length ? jobs.map((j, i) => item(j, i, day)).join("")
+    : `<div class="empty">[ No signal ]<br>Nothing matches these filters yet. Loosen them, or wait a few seconds for the first scan to finish.</div>`;
+}
+async function loadCompanies() {
+  const cur = $("co").value, cs = await (await fetch("/api/companies")).json();
+  $("co").innerHTML = '<option value="">All companies</option>' + cs.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+}
+async function loadStatus() {
+  const s = await (await fetch("/api/status")).json(), bad = Object.keys(s.errors).length;
+  $("state").textContent = s.running ? "SYS: scanning job boards…" :
+    "SYS: " + (s.last_run ? "last sync " + ago(s.last_run) : "waiting for first scan…") + (bad ? ` // ${bad} board(s) failed: ${Object.keys(s.errors).join(", ")}` : "");
+}
+$("list").addEventListener("click", async e => {
+  const c = e.target.closest(".chk");
+  if (c) { const id = c.dataset.id, on = !applied.has(id);
+    on ? applied.add(id) : applied.delete(id); store.set("applied", JSON.stringify([...applied]));
+    c.setAttribute("aria-pressed", on); c.textContent = on ? "X" : ""; c.closest(".row,.card").classList.toggle("done", on); return; }
+  const a = e.target.closest(".an");
+  if (a) { const r = await (await fetch("/api/description?id=" + encodeURIComponent(a.dataset.id))).json();
+    $("jd").value = r.text || ""; showTab("ats"); scanJD(); $("tab-ats").scrollIntoView({behavior: "smooth"}); }
+});
+$("seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "clos") { closing = !closing; b.setAttribute("aria-pressed", closing); }
+  else { since = b.dataset.h; document.querySelectorAll("#seg button[data-h]").forEach(x => x.setAttribute("aria-pressed", x === b)); }
+  load(); });
+function syncViews() { document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view)); }
+$("views").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  view = b.dataset.v; store.set("view", view); syncViews(); load(); });
+syncViews();
+function syncRegions() { document.querySelectorAll("#regions button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === region)); }
+$("regions").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  region = b.dataset.r; store.set("region", region); syncRegions(); load(); });
+syncRegions();
+["q", "loc"].forEach(i => $(i).addEventListener("input", load));
+["co", "gy", "sort"].forEach(i => $(i).addEventListener("change", load));
+$("scan").onclick = async () => { await fetch("/api/refresh", {method: "POST"}); loadStatus(); };
+
+/* ---------- ATS keyword scanner ---------- */
+/* Add your own terms here. "A|B" = aliases. A leading "=" makes that alias case-sensitive. */
+const TERMS = {
+  "Languages": ["Python", "Java", "JavaScript|JS", "TypeScript", "C++|CPP", "C#", "=C", "=Go|Golang", "=Rust", "Kotlin", "=Swift", "Ruby", "PHP", "Scala", "SQL", "=R", "MATLAB", "Bash|Shell scripting", "HTML", "CSS", "Objective-C", "Haskell", "=Dart"],
+  "Frameworks & libraries": ["React|React.js|ReactJS", "Angular", "Vue|Vue.js", "Next.js", "Node.js|NodeJS", "Express.js", "Django", "Flask", "FastAPI", "Spring Boot", ".NET|dotnet", "=Rails|Ruby on Rails", "Flutter", "React Native", "TensorFlow", "PyTorch", "scikit-learn|sklearn", "Pandas", "NumPy", "=Spark|PySpark", "Hadoop", "Kafka", "GraphQL", "REST|RESTful", "gRPC", "Tailwind", "jQuery"],
+  "Cloud & DevOps": ["AWS|Amazon Web Services", "Azure", "GCP|Google Cloud", "Docker", "Kubernetes|K8s", "Terraform", "Jenkins", "CI/CD|CICD", "GitHub Actions", "Linux", "Git", "Ansible", "Prometheus", "Grafana", "Microservices"],
+  "Data & ML": ["Machine Learning|ML", "Deep Learning", "NLP|Natural Language Processing", "Computer Vision", "LLM|LLMs|Large Language Models", "Generative AI|GenAI", "Reinforcement Learning", "MLOps", "Data Analysis", "Data Pipelines|ETL", "Data Modeling", "A/B Testing", "Statistics", "Snowflake", "Airflow", "Tableau", "Power BI"],
+  "Databases": ["PostgreSQL|Postgres", "MySQL", "MongoDB", "Redis", "DynamoDB", "NoSQL", "Elasticsearch", "SQLite", "Cassandra"],
+  "CS fundamentals & practices": ["Data Structures", "Algorithms", "Object-Oriented Programming|OOP", "System Design", "Distributed Systems", "Operating Systems", "Networking|Computer Networks", "Cybersecurity|Information Security", "Unit Testing|Test-Driven Development|TDD", "Code Review", "Debugging", "API|APIs", "Concurrency|Multithreading", "Scalability", "Performance Optimization", "Version Control", "Agile", "Scrum", "Computer Science"],
+  "Soft skills": ["Problem Solving|Problem-Solving", "Communication", "Collaboration|Teamwork", "Leadership", "Ownership", "Mentorship", "Documentation"]
+};
+const rxEsc = a => a.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+const compiled = Object.entries(TERMS).flatMap(([cat, list]) => list.map(t => {
+  const al = t.split("|");
+  return {cat, name: al[0].replace(/^=/, ""), al: al.map(a => a.replace(/^=/, "").toLowerCase()),
+    res: al.map(a => new RegExp("(?<![A-Za-z0-9])" + rxEsc(a.replace(/^=/, "")) + "(?![A-Za-z0-9+#&])", a.startsWith("=") ? "g" : "gi"))};
+}));
+const IGN = new Set("THE AND FOR WITH YOU OUR WILL ARE NOT BUT ALL ANY EEO USA UK FAQ PDF CEO HR SKILLS ROLE ABOUT TEAM WHAT WHO WHY LGBTQ".split(" "));
+let lastKeywords = [];
+function scanJD() {
+  const text = $("jd").value;
+  if (!text.trim()) { $("out").innerHTML = '<div class="empty" style="margin-top:14px">[ Empty ]<br>Paste a job description first. Listings fetched before this update may have no stored description yet.</div>'; lastKeywords = []; return; }
+  const m = text.match(/\n[^\n]{0,40}(preferred|nice to have|bonus|a plus)[^\n]{0,40}(?=\n)/i);
+  const cut = m ? m.index : text.length, pre = text.slice(0, cut), post = text.slice(cut);
+  const cnt = (res, s) => res.reduce((n, r) => n + (s.match(r) || []).length, 0);
+  const found = [];
+  compiled.forEach(t => { const a = cnt(t.res, pre), b = cnt(t.res, post); if (a + b) found.push({...t, a, b, n: a + b}); });
+  const known = new Set(found.flatMap(t => t.al));
+  const others = {};
+  (text.match(/\b(?:[A-Z]{2,6}|[A-Z][a-z]+[A-Z][A-Za-z]*)\b/g) || []).forEach(w => {
+    if (!IGN.has(w) && !known.has(w.toLowerCase())) others[w] = (others[w] || 0) + 1; });
+  const otherList = Object.entries(others).sort((a, b) => b[1] - a[1]).slice(0, 25);
+  const groups = {};
+  found.sort((a, b) => b.n - a.n).forEach(t => (groups[t.cat] = groups[t.cat] || []).push(t));
+  lastKeywords = [...found.map(t => t.name), ...otherList.map(o => o[0])];
+  const chip = t => `<span class="kw ${t.a ? "" : "pref"}">${esc(t.name)}<b>×${t.n}</b></span>`;
+  $("out").innerHTML = `<p class="lbl" style="margin:16px 0 0">${found.length} keywords found · solid = main requirements · dashed = preferred / nice to have</p>` +
+    (Object.entries(groups).map(([c, l]) => `<div class="grp lbl">${esc(c)}</div>${l.map(chip).join("")}`).join("") || '<div class="empty" style="margin-top:14px">No known tech keywords found.</div>') +
+    (otherList.length ? `<div class="grp lbl">Other terms spotted (check manually)</div>${otherList.map(([w, n]) => `<span class="kw pref">${esc(w)}<b>×${n}</b></span>`).join("")}` : "") +
+    `<p class="note">Tip: add the keywords you genuinely have to your resume using the posting's exact wording. ATS filters match literal text, so “PostgreSQL” won't count as “Postgres” everywhere.</p>`;
+}
+$("go").onclick = scanJD;
+$("clear").onclick = () => { $("jd").value = ""; $("out").innerHTML = ""; lastKeywords = []; };
+$("copy").onclick = async () => { if (!lastKeywords.length) scanJD();
+  try { await navigator.clipboard.writeText(lastKeywords.join(", ")); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy all", 1500); } catch (e) {} };
+
+async function refreshAll() { await Promise.all([loadStatus(), load(), loadCompanies()]); }
+refreshAll(); setInterval(refreshAll, 20000);
+</script>
+</body>
+</html>
